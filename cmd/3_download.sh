@@ -46,5 +46,5 @@ fi
 echo "Downloading SARG+ ..."
 ## ----------------------------------------------------------------------------------------------------
 mkdir -p prot
-wget -q -O prot/prot.fa https://zenodo.org/records/20373707/files/sarg.fa
+wget -O prot/prot.fa https://github.com/xinehc/sarg-curation/raw/master/sarg.fa
 ## ----------------------------------------------------------------------------------------------------

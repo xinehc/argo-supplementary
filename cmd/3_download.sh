@@ -28,14 +28,18 @@ with open('plasmid/assertion.tsv', 'w') as f:
 "
 
 find plasmid/fna -maxdepth 1 -name '*.id' | sort | xargs -P 8 -I {} bash -c '
-    wget -i ${1} -qN --retry-on-http-error=503 -P ${1%.id};
+    wget -i ${1} -qN --tries=5 --waitretry=5 --retry-on-http-error=429,500,502,503,504 -P ${1%.id};
+    while IFS= read -r url; do
+        file="${1%.id}/${url##*/}"
+        [[ -z "$url" || -s "$file" ]] || printf "%s\n" "$file"
+    done < "$1"
     find ${1%.id} -maxdepth 1 -name "*.fna.gz" | sort | xargs cat > ${1%.id}.fna.gz;
-' - {}
+' - {} > plasmid/missing_files.txt
 
 expected_count=$(head -n 1 plasmid/assertion.tsv)
 file_count=$(find plasmid/fna -mindepth 2 -name '*.fna.gz' | wc -l | xargs)
-if (( file_count != expected_count )); then
-    echo "Assertion failed: Found $file_count files, but expected $expected_count. An error may have occurred; please check whether any assemblies are deprecated or rerun this script."
+if (( file_count != expected_count )) || [[ -s plasmid/missing_files.txt ]]; then
+    echo "Found $file_count files, expected $expected_count. See plasmid/missing_files.txt for missing or empty downloads."
 fi
 ## ----------------------------------------------------------------------------------------------------
 
@@ -46,5 +50,5 @@ fi
 echo "Downloading SARG+ ..."
 ## ----------------------------------------------------------------------------------------------------
 mkdir -p prot
-wget -O prot/prot.fa https://github.com/xinehc/sarg-curation/raw/master/sarg.fa
+wget -q -O prot/prot.fa https://github.com/xinehc/sarg-curation/raw/master/sarg.fa
 ## ----------------------------------------------------------------------------------------------------

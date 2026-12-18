@@ -44,5 +44,5 @@ echo "Compressing ..."
 cp prot/prot.fa database/sarg.fa
 cp nucl/sarg.metadata.tsv nucl/sarg*.fa database
 
-tar --sort=name -zcf database.tar.gz database
+tar --sort=name -I 'pigz --best -n -p 32' -cf database.tar.gz database/
 ## ----------------------------------------------------------------------------------------------------

@@ -28,6 +28,11 @@ for key, val in sequence.items():
 metadata = pd.read_table('nucl/raw.tsv')
 metadata[metadata.accession.isin(accession)].sort_values('accession').to_csv('nucl/sarg.metadata.tsv', index=False, sep='\t')
 "
+
+curl -sL 'https://zenodo.org/api/records/12571470/versions/latest' \
+  | tee >(grep -oE '"version" *: *"[^"]+"' | cut -d'"' -f4 | xargs -I{} echo 'Downloading database ver. {} ...' >&2) \
+  | grep -oE 'records/[0-9]+/files/database\.tar\.gz' | xargs -I{} wget -qN --show-progress 'https://zenodo.org/{}'
+tar -zxf database.tar.gz
 ## ----------------------------------------------------------------------------------------------------
 
 
@@ -36,9 +41,6 @@ metadata[metadata.accession.isin(accession)].sort_values('accession').to_csv('nu
 
 echo "Compressing ..."
 ## ----------------------------------------------------------------------------------------------------
-wget -qN https://zenodo.org/records/19924976/files/database.tar.gz
-tar -zxf database.tar.gz
-
 cp prot/prot.fa database/sarg.fa
 cp nucl/sarg.metadata.tsv nucl/sarg*.fa database
 
